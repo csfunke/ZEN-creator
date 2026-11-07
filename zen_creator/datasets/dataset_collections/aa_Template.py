@@ -38,7 +38,8 @@ class TemplateDatasetCollection(DatasetCollection):
 
     name = "template_dataset_collection"
 
-    def __init__(self, source_path: Path | str | None = None):
+    def __init__(self, source_path: Path | str | None = None) -> None:
+        """Initialize internal state using only the stable source path."""
         super().__init__(source_path=source_path)
 
     def _get_data(self) -> dict[str, Dataset]:

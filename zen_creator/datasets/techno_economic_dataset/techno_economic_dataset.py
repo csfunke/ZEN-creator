@@ -20,7 +20,7 @@ class TechnoEconomicDataset(Dataset[T], Generic[T]):
 
     name = "techno_economic_dataset"
 
-    def __init__(self, source_path: Path | str):
+    def __init__(self, source_path: Path | str | None = None) -> None:
         super().__init__(source_path=source_path)
 
         self.available_technologies_finance: list[str] = []

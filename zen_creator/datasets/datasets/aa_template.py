@@ -43,7 +43,8 @@ class TemplateDataset(Dataset[pd.DataFrame]):
 
     name = "template_dataset"
 
-    def __init__(self, source_path: Path | str | None = None):
+    def __init__(self, source_path: Path | str | None = None) -> None:
+        """Initialize internal state using only the stable source path."""
         super().__init__(source_path=source_path)
 
     def _set_metadata(self) -> MetaData:

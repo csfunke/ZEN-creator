@@ -1,7 +1,41 @@
 from abc import ABCMeta
+from inspect import Parameter, signature
+from pathlib import Path
 from typing import Any, TypeVar, cast
 
 _T = TypeVar("_T")
+
+
+def validate_source_path_constructor(cls: type) -> None:
+    """Validate that a dataset constructor accepts only an optional source path."""
+    parameters = list(signature(cast(Any, cls).__init__).parameters.values())
+    valid = (
+        len(parameters) == 2
+        and parameters[0].name == "self"
+        and parameters[0].kind
+        in {Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD}
+        and parameters[1].name == "source_path"
+        and parameters[1].kind == Parameter.POSITIONAL_OR_KEYWORD
+        and parameters[1].default is None
+    )
+    if not valid:
+        raise TypeError(
+            f"{cls.__name__}.__init__ must accept exactly "
+            "'(self, source_path=None)'. Dataset settings and other mutable "
+            "inputs must be passed to getter methods instead."
+        )
+
+
+def _normalize_source_path(source_path: object) -> Path | None:
+    """Return a canonical source path for singleton compatibility checks."""
+    if source_path is None:
+        return None
+    if not isinstance(source_path, (str, Path)):
+        raise TypeError(
+            "source_path must be a string, pathlib.Path, or None, got "
+            f"{type(source_path).__name__}."
+        )
+    return Path(source_path).resolve()
 
 
 class SingletonRegistryMeta(ABCMeta):
@@ -21,7 +55,19 @@ class SingletonRegistryMeta(ABCMeta):
         # Check for existing instance in registry by name (if the name is set)
         class_name = getattr(cls, "name", None)
         if isinstance(class_name, str) and class_name in registry:
-            return cast(_T, registry[class_name])
+            instance = registry[class_name]
+            requested_source_path = args[0] if args else kwargs.get("source_path")
+            requested_path = _normalize_source_path(requested_source_path)
+            instance_path = _normalize_source_path(
+                getattr(instance, "source_path", None)
+            )
+            if requested_path != instance_path:
+                raise ValueError(
+                    f"Singleton dataset '{class_name}' was already created with "
+                    f"source_path={instance_path!s}, but was requested with "
+                    f"source_path={requested_path!s}."
+                )
+            return cast(_T, instance)
 
         # Create a new instance using the parent class's `__call__`
         instance = super().__call__(*args, **kwargs)  # type: ignore[misc]

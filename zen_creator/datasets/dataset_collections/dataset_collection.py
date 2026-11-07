@@ -8,7 +8,10 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from pathlib import Path
 
-from zen_creator.utils.singleton_registry_meta import SingletonRegistryMeta
+from zen_creator.utils.singleton_registry_meta import (
+    SingletonRegistryMeta,
+    validate_source_path_constructor,
+)
 
 from ..datasets.dataset import Dataset
 from ..datasets.metadata import MetadataTree
@@ -19,7 +22,7 @@ class DatasetCollection(ABC, metaclass=SingletonRegistryMeta):
 
     name: str
 
-    def __init__(self, source_path: Path | str | None = None):
+    def __init__(self, source_path: Path | str | None = None) -> None:
         """Initialize a DatasetCollection instance.
 
         Args:
@@ -49,6 +52,7 @@ class DatasetCollection(ABC, metaclass=SingletonRegistryMeta):
             raise Exception(
                 f"Subclass {cls.__name__} should define a class variable " "" "'name'."
             )
+        validate_source_path_constructor(cls)
 
     # ------------ properties --------------------------
     @property

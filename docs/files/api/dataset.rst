@@ -9,6 +9,14 @@ Overview
 ``Dataset`` represents a single raw data source and related transformation
 logic used to produce model attributes.
 
+Dataset subclasses are singletons and their constructors may accept only the
+optional ``source_path`` argument. A subclass may override ``__init__`` to set
+internal state, but it must call ``super().__init__(source_path)``. Model
+settings and other run-specific values belong in getter methods; retaining
+them on a singleton can make later model builds reuse stale configuration.
+Reading mutable global settings during construction is likewise prohibited;
+the signature check cannot detect that indirect dependency.
+
 Use Cases
 ---------
 

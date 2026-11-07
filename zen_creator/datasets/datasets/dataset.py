@@ -7,7 +7,10 @@ from typing import Any, Dict, Generic, TypeVar, Union
 
 import pandas as pd
 
-from zen_creator.utils.singleton_registry_meta import SingletonRegistryMeta
+from zen_creator.utils.singleton_registry_meta import (
+    SingletonRegistryMeta,
+    validate_source_path_constructor,
+)
 
 from .metadata import MetaData
 
@@ -31,7 +34,7 @@ class Dataset(ABC, Generic[T], metaclass=SingletonRegistryMeta):
 
     name: str
 
-    def __init__(self, source_path: str | Path | None):
+    def __init__(self, source_path: str | Path | None = None) -> None:
         """Initialize a Dataset instance.
 
         Args:
@@ -66,6 +69,7 @@ class Dataset(ABC, Generic[T], metaclass=SingletonRegistryMeta):
             raise Exception(
                 f"Subclass {cls.__name__} should define a class variable " "" "'name'."
             )
+        validate_source_path_constructor(cls)
 
     @property
     def path(self) -> Path:

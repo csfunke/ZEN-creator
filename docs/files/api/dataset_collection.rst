@@ -9,6 +9,13 @@ Overview
 ``DatasetCollection`` coordinates multiple datasets and combines them into
 outputs used by model elements.
 
+Collection subclasses are singletons and follow the same stable-constructor
+contract as datasets: ``__init__`` may accept only the optional
+``source_path`` argument. Pass model-specific settings to outward-facing
+methods instead of retaining them on the collection.
+Constructors must not read mutable global settings; signature validation cannot
+detect such an indirect dependency.
+
 Use Cases
 ---------
 
